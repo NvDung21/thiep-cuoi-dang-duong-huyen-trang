@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tạo Link Mời Cưới Cá Nhân Hóa — Đăng Dương &amp; Huyền Trang</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --gold: #8e6700;
+      --bg: #f8f4ec;
+      --card: #ffffff;
+      --border: #e5d7bd;
+      --text: #3e342b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Quicksand", sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      padding: 28px 16px 60px;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+    }
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+    h1 {
+      margin: 0 0 6px;
+      font-family: "Great Vibes", cursive;
+      font-size: 2.6rem;
+      font-weight: 400;
+      color: var(--gold);
+    }
+    header p {
+      margin: 0;
+      font-size: 0.94rem;
+      color: #726455;
+    }
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 18px;
+      box-shadow: 0 10px 26px rgba(62, 52, 43, 0.06);
+    }
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid #dccdb2;
+      font-family: inherit;
+      font-size: 0.94rem;
+      margin-bottom: 14px;
+    }
+    .btn {
+      padding: 11px 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--gold);
+      color: #fff;
+      font-weight: 700;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    .btn-ghost {
+      background: #f3ead8;
+      color: var(--gold);
+      border: 1px solid var(--border);
+    }
+    .result-item {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 14px;
+      border: 1px solid #eee3ce;
+      border-radius: 12px;
+      margin-bottom: 10px;
+      background: #fdfbf7;
+    }
+    .result-info {
+      min-width: 220px;
+      flex: 1;
+    }
+    .result-info strong {
+      display: block;
+      color: var(--gold);
+      margin-bottom: 3px;
+    }
+    .result-info a {
+      font-size: 0.84rem;
+      color: #5b4d3f;
+      word-break: break-all;
+    }
+    .result-actions {
+      display: flex;
+      gap: 8px;
+    }
+    .result-actions button {
+      padding: 7px 12px;
+      font-size: 0.8rem;
+      border-radius: 8px;
+    }
+    .hint {
+      font-size: 0.82rem;
+      color: #7c6d5c;
+      margin: -6px 0 14px;
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Tạo Link Mời Cưới</h1>
+      <p>Đăng Dương &amp; Huyền Trang — 14.02.2027 (09/01 Âm lịch)</p>
+    </header>
+
+    <div class="panel">
+      <label for="base-url">Đường dẫn trang thiệp của bạn</label>
+      <input id="base-url" type="url" placeholder="https://dangduong-huyentrang.pages.dev/" />
+      <p class="hint">Khi bạn đã đưa lên Cloudflare Pages / Netlify / GitHub Pages, ô này sẽ tự động lấy link thật.</p>
+
+      <label for="guest-names">Danh sách tên khách mời (mỗi người 1 dòng)</label>
+      <textarea id="guest-names" rows="5" placeholder="Em Thu Trang&#10;Anh Minh&#10;Chị Lan &amp; Gia đình&#10;Bạn Hùng"></textarea>
+
+      <button id="generate-btn" class="btn" type="button">TẠO DANH SÁCH LINK MỜI</button>
+    </div>
+
+    <div id="results-panel" class="panel" hidden>
+      <label>Danh sách link đã tạo (bấm Copy để gửi Zalo / Messenger)</label>
+      <div id="results-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const baseInput = document.getElementById("base-url");
+    const namesInput = document.getElementById("guest-names");
+    const resultsPanel = document.getElementById("results-panel");
+    const resultsList = document.getElementById("results-list");
+
+    // Auto-detect base URL
+    const currentUrl = window.location.href.replace(/tao-link\.html.*$/i, "index.html");
+    baseInput.value = currentUrl;
+
+    document.getElementById("generate-btn").addEventListener("click", () => {
+      const base = baseInput.value.trim().replace(/\?.*$/, "");
+      const names = namesInput.value
+        .split("\n")
+        .map((n) => n.trim())
+        .filter(Boolean);
+
+      if (!names.length) {
+        alert("Vui lòng nhập ít nhất 1 tên khách mời nhé!");
+        return;
+      }
+
+      resultsList.innerHTML = "";
+      names.forEach((name) => {
+        const link = `${base}?to=${encodeURIComponent(name)}`;
+        const zaloMsg = `Trân trọng kính mời ${name} đến dự tiệc cưới chung vui cùng Đăng Dương & Huyền Trang vào Chủ Nhật 14/02/2027 (09/01 Âm lịch). Xem thiệp tại đây nhé: ${link}`;
+
+        const row = document.createElement("div");
+        row.className = "result-item";
+        row.innerHTML = `
+          <div class="result-info">
+            <strong></strong>
+            <a target="_blank" rel="noopener"></a>
+          </div>
+          <div class="result-actions">
+            <button type="button" class="btn btn-copy-link">Copy Link</button>
+            <button type="button" class="btn btn-ghost btn-copy-msg">Copy Tin Nhắn Zalo</button>
+          </div>`;
+
+        row.querySelector("strong").textContent = name;
+        const a = row.querySelector("a");
+        a.href = link;
+        a.textContent = link;
+
+        row.querySelector(".btn-copy-link").addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(link);
+          e.target.textContent = "Đã copy ✓";
+          setTimeout(() => (e.target.textContent = "Copy Link"), 1500);
+        });
+
+        row.querySelector(".btn-copy-msg").addEventListener("click", async (e) => {
+          await navigator.clipboard.writeText(zaloMsg);
+          e.target.textContent = "Đã copy ✓";
+          setTimeout(() => (e.target.textContent = "Copy Tin Nhắn Zalo"), 1500);
+        });
+
+        resultsList.appendChild(row);
+      });
+
+      resultsPanel.hidden = false;
+    });
+  </script>
+</body>
+</html>
